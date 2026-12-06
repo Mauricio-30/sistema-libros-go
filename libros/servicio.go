@@ -1,54 +1,54 @@
 package libros
 
 import (
+	"errors"
 	"sistema-libros-go/domain"
-	"sistema-libros-go/funcional"
 	"strings"
 )
 
-// AgregarLibro retorna un NUEVO slice → función pura (no muta el original).
-func AgregarLibro(libros []domain.Libro, nuevo domain.Libro) []domain.Libro {
-	resultado := make([]domain.Libro, len(libros), len(libros)+1)
-	copy(resultado, libros)
-	return append(resultado, nuevo)
-}
-
-// EliminarLibro retorna un NUEVO slice sin el libro indicado.
-func EliminarLibro(libros []domain.Libro, isbn string) []domain.Libro {
-	indice, existe := funcional.BuscarIndice(libros, isbn)
-	if !existe {
-		return libros
+// AgregarLibro usa un puntero a un slice y maneja errores
+func AgregarLibro(lista *[]domain.Libro, nuevo *domain.Libro) error {
+	for _, l := range *lista {
+		if l.ISBN() == nuevo.ISBN() {
+			return errors.New("error: ya existe un libro con ese ISBN")
+		}
 	}
-	resultado := make([]domain.Libro, 0, len(libros)-1)
-	resultado = append(resultado, libros[:indice]...)
-	resultado = append(resultado, libros[indice+1:]...)
-	return resultado
+	*lista = append(*lista, *nuevo)
+	return nil
 }
 
-// BuscarPorAutor usa Filter → función de orden superior.
+// EliminarLibro usa puntero y maneja error si no lo encuentra
+func EliminarLibro(lista *[]domain.Libro, isbn string) error {
+	for i, l := range *lista {
+		if l.ISBN() == isbn {
+			*lista = append((*lista)[:i], (*lista)[i+1:]...)
+			return nil
+		}
+	}
+	return errors.New("error: libro no encontrado")
+}
+
+// BuscarPorAutor (usa getters)
 func BuscarPorAutor(libros []domain.Libro, autor string) []domain.Libro {
-	return funcional.FiltrarLibros(libros, func(l domain.Libro) bool {
-		return strings.EqualFold(l.Autor, autor)
-	})
+	var encontrados []domain.Libro
+	for _, l := range libros {
+		if strings.EqualFold(l.Autor(), autor) { // <--- Usamos el getter Autor()
+			encontrados = append(encontrados, l)
+		}
+	}
+	return encontrados
 }
 
-// BuscarPorGenero usa Filter → función de orden superior.
-func BuscarPorGenero(libros []domain.Libro, genero string) []domain.Libro {
-	return funcional.FiltrarLibros(libros, func(l domain.Libro) bool {
-		return strings.EqualFold(l.Genero, genero)
-	})
-}
-
-// AgruparPorGenero retorna un MAP → demuestra uso de maps.
+// AgruparPorGenero (usa getters)
 func AgruparPorGenero(libros []domain.Libro) map[string][]domain.Libro {
 	grupos := make(map[string][]domain.Libro)
 	for _, l := range libros {
-		grupos[l.Genero] = append(grupos[l.Genero], l)
+		grupos[l.Genero()] = append(grupos[l.Genero()], l) // <--- Usamos el getter Genero()
 	}
 	return grupos
 }
 
-// GeneradorISBN crea un closure → demuestra closures.
+// GeneradorISBN (Mantenemos el closure)
 func GeneradorISBN() func() string {
 	contador := 0
 	return func() string {
