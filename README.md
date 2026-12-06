@@ -1,15 +1,51 @@
-# Sistema de Gestión de Libros Electrónicos
+# Sistema de Gestión de Libros Electrónicos (POO e Interfaces)
 
-Proyecto individual desarrollado en Go (Golang) aplicando el paradigma funcional y los temas vistos en clase.
+Proyecto desarrollado en Go aplicando los principios de Programación Orientada a Objetos, Interfaces, Polimorfismo y Encapsulación (Unidad 3).
 
-# Temas aplicados
-- **Funciones y Retorno Múltiple:** Uso de `(valor, bool)` para validar entradas en `utils/entrada.go`.
-- **Closures:** Generador automático de códigos ISBN en `libros/servicio.go`.
-- **Slices:** Uso de listas dinámicas (`[]domain.Libro`) en lugar de arrays, para permitir un registro ilimitado de libros.
-- **Maps:** Uso de mapas (`map[string][]domain.Libro`) para agrupar los libros por género en `libros/servicio.go`.
-- **Programación Funcional:** Funciones puras (no mutan los datos originales) y funciones de orden superior (`FiltrarLibros`, `MapearTitulos`).
+## 🏗️ Diagrama de Clases (UML)
 
-##  Ejecución
-Para correr el proyecto, ejecutar en la terminal:
-```bash
-go run main.go
+A continuación se muestra la relación entre las interfaces y las estructuras del sistema:
+
+```mermaid
+classDiagram
+    %% Interfaces
+    class Entidad {
+        <<interface>>
+        +Describir() string
+        +ObtenerID() string
+    }
+    
+    class ItemBiblioteca {
+        <<interface>>
+        +EsDigital() bool
+    }
+
+    %% Relación de Incrustación
+    Entidad <|-- ItemBiblioteca : Incrusta
+
+    %% Clases
+    class Libro {
+        -string isbn
+        -string titulo
+        -string autor
+        -string genero
+        -int anio
+        +Libro(isbn, titulo, autor, genero, anio)
+        +Describir() string
+        +ObtenerID() string
+        +EsDigital() bool
+    }
+
+    class Usuario {
+        -string id
+        -string nombre
+        -string email
+        +Usuario(id, nombre, email)
+        +Describir() string
+        +ObtenerID() string
+        +EsDigital() bool
+    }
+
+    %% Relaciones de Implementación
+    ItemBiblioteca <|.. Libro : Implementa
+    ItemBiblioteca <|.. Usuario : Implementa
