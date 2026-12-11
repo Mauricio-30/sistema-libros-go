@@ -53,7 +53,8 @@ classDiagram
     Servidor --> Biblioteca : Usa
     Biblioteca --> Libro : Administra
     Libro ..|> ItemBiblioteca : Implementa
-## 🧠 Justificación de Decisiones Técnicas
+    ```
+   ## 🧠 Justificación de Decisiones Técnicas
 
 Para garantizar un código limpio, escalable y seguro, se tomaron las siguientes decisiones de diseño:
 
