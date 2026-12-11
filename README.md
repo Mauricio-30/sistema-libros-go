@@ -1,51 +1,56 @@
-# Sistema de Gestión de Libros Electrónicos (POO e Interfaces)
+# Sistema de Gestión de Libros (API Web con Concurrencia)
 
-Proyecto desarrollado en Go aplicando los principios de Programación Orientada a Objetos, Interfaces, Polimorfismo y Encapsulación (Unidad 3).
+Proyecto final que implementa un sistema de gestión de libros en Go, aplicando POO, concurrencia y servicios web con JSON.
 
-## 🏗️ Diagrama de Clases (UML)
+## 📊 Diagrama de Clases (Arquitectura)
 
-A continuación se muestra la relación entre las interfaces y las estructuras del sistema:
+A continuación se muestra la arquitectura del sistema, dividida en paquetes:
 
 ```mermaid
 classDiagram
-    %% Interfaces
-    class Entidad {
-        <<interface>>
+    %% Paquete API
+    class Servidor {
+        +Biblioteca *local.Biblioteca
+        +Iniciar()
+        +ManejarLibros(w, r)
+        +ManejarLibroPorID(w, r)
+    }
+
+    %% Paquete Local (Base de Datos)
+    class Biblioteca {
+        -mu sync.Mutex
+        -libros map[string]*domain.Libro
+        -siguienteID int
+        +NuevaBiblioteca() *Biblioteca
+        +AgregarLibro(nuevo *domain.Libro) error
+        +ObtenerLibro(isbn string) (*domain.Libro, bool)
+        +ListarLibros() []*domain.Libro
+        +EliminarLibro(isbn string) error
+    }
+
+    %% Paquete Domain (Entidades)
+    class Libro {
+        +ISBN string
+        +Titulo string
+        +Autor string
+        +Genero string
+        +Anio int
+        +NuevoLibro(isbn, titulo, autor, genero string, anio int) (*Libro, error)
+        +ActualizarDatos(titulo, autor, genero string, anio int) error
         +Describir() string
         +ObtenerID() string
+        +EsDigital() bool
     }
-    
+
     class ItemBiblioteca {
         <<interface>>
-        +EsDigital() bool
-    }
-
-    %% Relación de Incrustación
-    Entidad <|-- ItemBiblioteca : Incrusta
-
-    %% Clases
-    class Libro {
-        -string isbn
-        -string titulo
-        -string autor
-        -string genero
-        -int anio
-        +Libro(isbn, titulo, autor, genero, anio)
         +Describir() string
         +ObtenerID() string
         +EsDigital() bool
     }
 
-    class Usuario {
-        -string id
-        -string nombre
-        -string email
-        +Usuario(id, nombre, email)
-        +Describir() string
-        +ObtenerID() string
-        +EsDigital() bool
-    }
-
-    %% Relaciones de Implementación
-    ItemBiblioteca <|.. Libro : Implementa
-    ItemBiblioteca <|.. Usuario : Implementa
+    %% Relaciones
+    Servidor --> Biblioteca : Usa
+    Biblioteca --> Libro : Administra
+    Libro ..|> ItemBiblioteca : Implementa
+    
