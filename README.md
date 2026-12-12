@@ -72,4 +72,20 @@ Para garantizar un código limpio, escalable y seguro, se tomaron las siguientes
 
 5. **Uso de `sync.Mutex` (Concurrencia):**
    *   *¿Por qué?* Al ser una API web, múltiples peticiones pueden llegar al mismo tiempo (goroutines). Si dos peticiones intentan escribir en el mapa a la vez, el programa colapsaría (error de *concurrent map writes*). El `sync.Mutex` actúa como un candado: bloquea el mapa mientras se escribe o lee, garantizando la integridad de los datos bajo alta demanda.
- 
+## 🔌 Endpoints de la API (8 Servicios Web)
+
+El sistema cuenta con los siguientes servicios web que responden en formato JSON:
+
+1. `GET /libros` - Listar todos los libros.
+2. `POST /libros` - Crear un nuevo libro (JSON).
+3. `GET /libros/{isbn}` - Buscar un libro específico por su ISBN.
+4. `PUT /libros/{isbn}` - Actualizar los datos de un libro.
+5. `DELETE /libros/{isbn}` - Eliminar un libro de la biblioteca.
+6. `GET /libros?genero={genero}` - Filtrar libros por su género literario.
+7. `GET /estadisticas` - Obtener el número total de libros registrados.
+8. `POST /usuarios` - Registrar un usuario en el sistema.
+
+## 🧪 Pruebas y Concurrencia
+
+*   **Pruebas Unitarias y de Servicios:** Se implementaron pruebas automatizadas en `pruebas_test.go` usando `go test`. Esto verifica la lógica de la biblioteca y las respuestas HTTP.
+*   **Concurrencia:** El sistema está protegido con `sync.Mutex` (en la estructura `Biblioteca`) para evitar condiciones de carrera. Se incluye un script (`prueba_concurrencia.go`) que lanza 10 peticiones simultáneas para demostrar que el sistema mantiene la integridad de los datos bajo alta demanda. 
