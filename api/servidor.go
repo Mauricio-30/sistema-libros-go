@@ -22,8 +22,11 @@ func NuevoServidor() *Servidor {
 
 // Iniciar levanta el servidor en el puerto 8080.
 func (s *Servidor) Iniciar() {
-	http.HandleFunc("/libros", s.ManejarLibros)      // GET y POST
-	http.HandleFunc("/libros/", s.ManejarLibroPorID) // GET, PUT y DELETE
+	http.HandleFunc("/libros", s.ManejarLibros)             // GET (con filtro), POST
+	http.HandleFunc("/libros/", s.ManejarLibroPorID)        // GET, PUT, DELETE
+	http.HandleFunc("/estadisticas", s.ManejarEstadisticas) // Nuevo GET
+	http.HandleFunc("/usuarios", s.ManejarUsuarios)         // Nuevo POST
+
 	http.ListenAndServe(":8080", nil)
 }
 
@@ -32,8 +35,13 @@ func (s *Servidor) ManejarLibros(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	if r.Method == http.MethodGet {
-		libros := s.Biblio.ListarLibros()
-		json.NewEncoder(w).Encode(libros)
+		// Filtro por género (Servicio 6)
+		genero := r.URL.Query().Get("genero")
+		if genero != "" {
+			json.NewEncoder(w).Encode(s.Biblio.FiltrarPorGenero(genero))
+			return
+		}
+		json.NewEncoder(w).Encode(s.Biblio.ListarLibros())
 		return
 	}
 
@@ -109,7 +117,6 @@ func (s *Servidor) ManejarLibroPorID(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Usamos el SETTER validado que agregamos en modelos.go
 		if err := libro.ActualizarDatos(input.Titulo, input.Autor, input.Genero, input.Anio); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -120,4 +127,35 @@ func (s *Servidor) ManejarLibroPorID(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.Error(w, "Método no permitido", http.StatusMethodNotAllowed)
 	}
+}
+
+// ManejarEstadisticas devuelve datos generales del sistema (Servicio 7).
+func (s *Servidor) ManejarEstadisticas(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method == http.MethodGet {
+		total := s.Biblio.ContarLibros()
+		respuesta := map[string]int{"total_libros": total}
+		json.NewEncoder(w).Encode(respuesta)
+	}
+}
+
+// ManejarUsuarios simula la creación de usuarios (Servicio 8).
+func (s *Servidor) ManejarUsuarios(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method == http.MethodPost {
+		var input struct {
+			Nombre string `json:"nombre"`
+			Email  string `json:"email"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+			http.Error(w, "JSON inválido", http.StatusBadRequest)
+			return
+		}
+
+		respuesta := map[string]string{"mensaje": "Usuario creado", "nombre": input.Nombre}
+		w.WriteHeader(http.StatusCreated)
+		json.NewEncoder(w).Encode(respuesta)
+		return
+	}
+	http.Error(w, "Método no permitido", http.StatusMethodNotAllowed)
 }
